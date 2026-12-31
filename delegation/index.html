@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<title>La délégation</title>
+<meta name="claude:search" content="An office simulation played entirely in Québec French. You are the new coordinator at the Montréal office of a Japanese paper company and have one day to organize a visit from Tokyo: read emails, answer chat messages, take voicemails and calls, book flights, a hotel, meeting rooms and a restaurant. Coworkers stop by your desk and you answer by voice or keyboard. Looks like a work computer in an illustrated office. Also: language immersion game, travel booking sim.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="decor"></div>
+<main id="titre">
+  <form id="debut"><h1>La délégation</h1><p>Ta première journée chez Papiers Sorano, à Montréal. Trois collègues de Tokyo arrivent dans deux semaines, et c’est toi qui organises tout.</p>
+    <div id="nouveau"><label for="prenom">Ton prénom</label><input id="prenom" autocomplete="given-name" maxlength="24" required><fieldset><legend>On parle de toi</legend><label><input type="radio" name="genre" value="f" id="g-f">au féminin</label><label><input type="radio" name="genre" value="m" id="g-m">au masculin</label><label><input type="radio" name="genre" value="n" id="g-n" checked>peu importe</label></fieldset></div>
+    <div class="rang"><button class="fort" id="entrer">Commencer la journée</button><button type="button" id="recommencer" hidden>Recommencer à neuf</button></div></form>
+</main>
+<div id="ordi" hidden>
+  <header id="barre"><b>Papiers Sorano</b><span id="horloge"></span><nav><button type="button" id="pause">Pause-café</button><button type="button" id="reglages">Réglages</button><button type="button" id="finir" hidden>Finir la journée</button></nav></header>
+  <nav id="apps" aria-label="Applications"></nav>
+  <section id="ecran" tabindex="-1"></section>
+</div>
+<section id="face" hidden aria-label="Conversation"></section>
+<div id="avis" role="status"></div>
+<div id="def" role="dialog" aria-label="Définition" hidden></div>
+<dialog id="boite"></dialog>
+<script type="module" src="js/principal.js"></script>
+</body>
+</html>
