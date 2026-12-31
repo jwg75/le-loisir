@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<title>Avant l’ouverture</title>
+<meta name="claude:search" content="A realistic first-person game set in a third-wave coffee shop on the Plateau in Montréal, played entirely in Québec French. You arrive before dawn for a job interview, talk freely by voice or keyboard with filmed characters who answer you, and walk through the café. Photographic scenes and short film loops, subtitles that explain local expressions. Also: language immersion game, barista simulator, interactive film.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="au-titre">
+<main id="jeu">
+  <div id="theatre"><canvas id="scene" aria-label="Le café Palier, ce que tu vois"></canvas><div id="points"></div></div>
+  <header id="haut"><p><b id="heure"></b><span id="lieu"></span></p><nav aria-label="Tes affaires"><button type="button" id="b-carnet">Carnet</button><button type="button" id="b-horaire">Horaire</button><button type="button" id="b-reglages">Réglages</button></nav></header>
+  <p id="consigne" hidden></p>
+  <p id="avis" role="status" hidden></p>
+  <section id="titre" aria-label="Avant l’ouverture"><h1>Avant l’ouverture</h1><div id="titre-corps"><p>Un instant, on débarre la porte.</p></div></section>
+  <div id="bas">
+    <section id="bulle" hidden aria-label="Conversation">
+      <header><b id="qui"></b><span id="titre-qui"></span><span id="outils"><button type="button" id="redire">Réécouter</button><button type="button" id="lentement">Plus lentement</button></span></header>
+      <p id="texte" aria-live="polite"></p>
+      <button type="button" id="voir" hidden>Lire la réplique</button>
+      <form id="saisie" hidden autocomplete="off">
+        <div class="ligne"><button type="button" id="micro" aria-pressed="false" aria-label="Parler"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><input id="reponse" name="reponse" placeholder="Ta réponse" aria-label="Ta réponse" maxlength="900" enterkeyhint="send"><button type="submit" id="envoyer" class="plein">Dire</button></div>
+        <p id="aide-micro" role="status"></p>
+        <div class="appoint"><button type="button" id="coup-de-pouce">Un coup de pouce</button><button type="button" id="partir" hidden>Prendre congé</button></div>
+        <ul id="pistes" hidden></ul>
+      </form>
+      <button type="button" id="continuer" class="plein" hidden>Continuer</button>
+    </section>
+    <nav id="lieux" hidden aria-label="Se déplacer"></nav>
+    <section id="hud" hidden aria-label="Au poste"></section>
+  </div>
+  <aside id="definition" hidden></aside>
+  <div id="panneau" hidden><section class="boite" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="panneau-titre"><header><h2 id="panneau-titre"></h2><button type="button" id="panneau-fermer">Fermer</button></header><div id="panneau-corps"></div></section></div>
+</main>
+<script type="module" src="js/principal.js"></script>
+</body>
+</html>
