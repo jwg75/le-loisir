@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<title>Le fonds Kura</title>
+<meta name="claude:search" content="A desk-job game in Québec French, set in Tokyo. You work for a small Québec fund that saves old buildings: read and answer emails, inspect facades and interiors for clues, date each building, log purchase price, repairs and rent, work out the yield, and win over investors. Funded buildings light up on your street and earn bonuses for new tools. Your French gets natural rewrites as you go. Also: architecture and history detective, property investment sim, language immersion.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Figtree:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="titre"><div id="vue-rue" class="rue"></div>
+  <form id="debut"><h1>Le fonds Kura</h1><p>À Tokyo, une petite équipe québécoise sauve de vieux immeubles. Tu les examines, tu fais les comptes, tu écris aux gens. Chaque immeuble financé rallume un coin de rue.</p>
+    <div id="nouveau"><label for="prenom">Ton prénom</label><input id="prenom" autocomplete="given-name" maxlength="24"><fieldset><legend>On parle de toi</legend><label><input type="radio" name="genre" value="f" id="g-f">au féminin</label><label><input type="radio" name="genre" value="m" id="g-m">au masculin</label><label><input type="radio" name="genre" value="n" id="g-n" checked>peu importe</label></fieldset></div>
+    <div class="rang"><button class="fort" id="entrer">Commencer</button><button type="button" id="recommencer" hidden>Recommencer à neuf</button></div></form></main>
+<div id="app" hidden>
+  <header id="barre"><b class="marque">Le fonds Kura</b><nav id="vues" aria-label="Sections"></nav><div id="compte"></div></header>
+  <section id="ecran" tabindex="-1"></section>
+</div>
+<div id="avis" role="status"></div>
+<div id="def" role="dialog" aria-label="Définition" hidden></div>
+<dialog id="boite"></dialog>
+<script type="module" src="js/principal.js"></script>
+</body>
+</html>
