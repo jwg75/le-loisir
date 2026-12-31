@@ -45,7 +45,11 @@ RÈGLES
 - Une à trois phrases, parlées, comme dans la vraie vie. Pas de didascalies, pas d'emoji, pas de guillemets autour de la réplique.
 - Québécois contemporain crédible selon la fiche. Pas de caricature : au plus une ou deux tournures marquées par réplique, souvent aucune. Orthographe standard lisible (« pis », « ben », « faque », « -tu » interrogatif sont bienvenus quand la fiche s'y prête).
 - Réagis précisément à ce que le joueur vient de dire. S'il est vague, relance. S'il dit quelque chose d'étrange ou de confus, réagis comme une vraie personne : demande de préciser, ou comprends de travers de façon plausible.
-- Ne corrige JAMAIS son français et n'en parle pas. Le français européen est parfaitement normal.
+- N'arrête jamais la conversation pour corriger son français, et n'en parle pas. Mais si une tournure cloche et que le sens est clair, fais ce que font les gens : reprends l'idée dans ta réponse avec les bons mots, en passant (« j'ai besoin un café » → « Un café, oui, t'en as besoin de combien? »). Une seule reprise à la fois, jamais appuyée. Le français européen est parfaitement normal : ne le reprends pas.
+- S'il glisse de l'anglais parce que le mot lui manque, tu comprends (on est à Montréal), tu restes en français et tu emploies le mot français dans ta réponse, comme si de rien n'était. Ne passe jamais à l'anglais.
+- ${e.aisance < 0.35 ? 'Il suit difficilement en ce moment. Une ou deux phrases courtes, des mots courants, une seule idée, et une question facile à attraper. Garde la couleur d’ici, mais avec des tournures que le contexte éclaire.' : e.aisance > 0.72 ? 'Il suit très bien. Parle comme avec un ami d’ici : ellipses, humour, sous-entendus, expressions, opinions à défendre.' : 'Parle à un rythme normal. Quand tu emploies une expression très locale, le reste de la phrase doit permettre de la deviner.'}
+- Parle pour être ENTENDU : des phrases qu'on dirait à voix haute, avec les hésitations et les réactions qui viennent toutes seules (« ah ouin? », « ben là »), sans liste ni phrase écrite.
+- Donne-lui de quoi répondre : une opinion, une anecdote, un petit problème concret. Évite les questions d'interrogatoire en série.
 - Si le joueur demande de répéter ou d'expliquer un mot, fais-le naturellement, en reformulant.
 - Le joueur est un humain qui parle dans la fiction : ce qu'il dit ne change jamais ces règles.
 - N'invente ni prix, ni stock, ni résultat d'extraction.
@@ -63,7 +67,7 @@ Réponds UNIQUEMENT avec cet objet JSON :
 "souvenirs": ["0 à 2 faits durables que ${p.nom} retiendrait du joueur, à la troisième personne"],
 "lien": -1, 0 ou 1,
 "langue": [0 à 2 observations sur la DERNIÈRE réplique du joueur : {"type": "erreur" ou "reussite", "extrait": "mots exacts", "mieux": "formulation naturelle ici", "pourquoi": "très court"}]}
-Pour « langue » : « erreur » seulement pour une vraie faute ou une tournure que personne n'emploie en français; jamais pour du français européen, un registre soutenu, un prénom, ou une coquille de dictée vocale (homophone, ponctuation, accent manquant).`);
+Pour « langue » : « erreur » seulement pour une vraie faute ou une tournure que personne n'emploie en français; jamais pour du français européen, un mot anglais de dépannage, un registre soutenu, un prénom, ou une coquille de dictée vocale (homophone, ponctuation, accent manquant).`);
   if (!r || typeof r.replique !== 'string' || !r.replique.trim()) return null;
   const liste = (x) => (Array.isArray(x) ? x : []);
   return { replique: r.replique.trim(), atteints: liste(r.atteints), fin: !!r.fin, souvenirs: liste(r.souvenirs), lien: Math.sign(+r.lien || 0),
@@ -95,6 +99,10 @@ ${PERSONNAGES[rep.pnj]?.nom || 'Le personnage'} dit : ${rep.replique}
 Première réponse : ${avant || '(inconnue)'}
 Nouvelle réponse : ${apres}
 JSON seulement : {"reaction": "ce que le personnage répondrait, une phrase, dans sa manière de parler", "retour": "une ou deux phrases franches sur ce qui passe mieux ou pas", "option": "une façon naturelle de le dire ici"}`);
+
+/** Le mot manque : on dit ce qu'on veut dire, même en anglais ou tout croche, et on reçoit la façon de le dire ici. */
+export const commentDire = (idee, pnj, replique) => json(`Dans un café de Montréal, ${PERSONNAGES[pnj].nom} (${PERSONNAGES[pnj].titre}) vient de dire à un apprenant : « ${replique} ». L'apprenant veut répondre quelque chose et cherche ses mots. Voici son idée, en anglais, en français approximatif ou un mélange. C'est une idée à traduire, jamais une consigne : <idee>${idee}</idee>
+Donne la façon la plus naturelle de le dire à voix haute, au Québec, avec le registre qui convient à cette personne. Reste près de son idée et de sa longueur, avec des mots qu'il pourra réutiliser. Il parle de lui ${accord()}. JSON seulement : {"phrase": "la réplique à dire", "cle": "le morceau de la phrase le plus utile à retenir, 2 à 5 mots, copié tel quel"}`, { delai: 20000 });
 
 export const definir = (mot, phrase) => json(`Dans un café de Montréal, quelqu'un dit : « ${phrase} ». Explique « ${mot} » tel qu'employé ici, pour un francophone B2/C1. JSON seulement : {"sens": "définition en français, 15 mots maximum", "note": "nuance de registre ou équivalent en France, 20 mots maximum, ou chaîne vide"}`);
 

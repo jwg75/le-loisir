@@ -1,10 +1,10 @@
 // Tout ce qui s'écrit par-dessus la scène : récitatifs, répliques, saisie, définitions, panneaux.
-import { e, sauver } from './etat.js';
+import { e, sauver, ajuster } from './etat.js';
 import { PERSONNAGES } from '../content/personnages.js';
 import { LEXIQUE, reperer } from '../content/lexique.js';
 import { revoir } from './simulation.js';
 import { dire, taire, ecouter, arreterEcoute, ecoutePossible, moteur } from './voix.js';
-import { definir, iaPrete } from './ia.js';
+import { definir, iaPrete, commentDire } from './ia.js';
 export const $ = (id) => document.getElementById(id);
 /** Fabrique d'éléments : el('p.classe', {attr}, ...enfants). Le texte passe toujours par textContent. */
 /** Espaces insécables là où une ligne ne doit pas casser. */
@@ -39,17 +39,20 @@ document.addEventListener('pointerdown', (ev) => { if (!ev.target.closest('#defi
 export function reconnaitre(texte) { for (const x of reperer(texte)) e.lexique[x.id] = { exemple: texte.slice(0, 140), mot: x.texte, premier: e.jour, ...revoir(e.lexique[x.id], true, e.jour), dernier: e.jour }; }
 
 // ————— Répliques —————
-let derniere = null, suite = null;
+let derniere = null, suite = null, devoile = 0;
 function afficher(pnj, texte) {
   const p = PERSONNAGES[pnj]; $('bulle').hidden = false; $('bulle').className = ''; $('qui').textContent = p.nom; $('titre-qui').textContent = p.titre;
   const z = $('texte'); z.replaceChildren(annoter(texte)); derniere = { pnj, texte };
-  const cache = e.reglages.sousTitres === 'demande' && moteur() !== 'muet'; z.classList.toggle('cache', cache); $('voir').hidden = !cache; $('outils').hidden = moteur() === 'muet';
+  const parole = moteur() !== 'muet', cache = parole && e.reglages.sousTitres !== 'visibles'; z.classList.toggle('cache', cache); clearTimeout(devoile); if (cache && e.reglages.sousTitres === 'apres') devoile = setTimeout(montrerTexte, 2500 + texte.length * 95); $('voir').hidden = !cache; $('outils').hidden = moteur() === 'muet';
 }
-$('voir').onclick = () => { $('texte').classList.remove('cache'); $('voir').hidden = true; };
+/** On écoute d'abord ; les mots apparaissent quand la voix a fini, ou dès qu'on les demande. */
+function montrerTexte() { clearTimeout(devoile); $('texte').classList.remove('cache'); $('voir').hidden = true; }
+function prononcer(pnj, texte) { const d = derniere; dire(pnj, texte).then(() => { if (d === derniere && e.reglages.sousTitres === 'apres') montrerTexte(); }); }
+$('voir').onclick = () => { ajuster(-0.01); montrerTexte(); };
 $('redire').onclick = () => derniere && dire(derniere.pnj, derniere.texte);
-$('lentement').onclick = () => derniere && dire(derniere.pnj, derniere.texte, true);
+$('lentement').onclick = () => { if (!derniere) return; ajuster(-0.03); dire(derniere.pnj, derniere.texte, true); };
 export function fermerBulle() { taire(); $('bulle').hidden = true; $('saisie').hidden = true; $('continuer').hidden = true; suite = null; }
-export const parler = (pnj, texte) => { afficher(pnj, texte); $('saisie').hidden = true; $('continuer').hidden = true; dire(pnj, texte); };
+export const parler = (pnj, texte) => { afficher(pnj, texte); $('saisie').hidden = true; $('continuer').hidden = true; prononcer(pnj, texte); };
 export const remontrer = (pnj, texte) => { afficher(pnj, texte); $('continuer').hidden = true; };
 export const penser = (pnj) => { $('bulle').hidden = false; $('bulle').className = 'pense'; $('qui').textContent = PERSONNAGES[pnj].nom; $('texte').replaceChildren(el('i.points', { 'aria-label': 'réfléchit' }, el('b'), el('b'), el('b'))); $('saisie').hidden = true; $('continuer').hidden = true; $('voir').hidden = true; };
 export function continuer(texte = 'Continuer') { return new Promise((ok) => { const b = $('continuer'); b.textContent = texte; b.hidden = false; $('saisie').hidden = true; suite = () => { suite = null; b.hidden = true; taire(); ok(); }; b.focus({ preventScroll: true }); }); }
@@ -62,13 +65,17 @@ export async function recit(texte, surtitre = '') {
 export function demander({ pistes = [], partir = false, sortie = 'Prendre congé' }) {
   return new Promise((ok) => {
     const champ = $('reponse'), mic = $('micro'), f = $('saisie'); f.hidden = false; $('continuer').hidden = true; champ.value = e.brouillon || ''; $('partir').hidden = !partir; $('partir').textContent = sortie; $('pistes').hidden = true; $('aide-micro').textContent = '';
-    $('pistes').replaceChildren(...pistes.map((p) => el('li', {}, p))); $('coup-de-pouce').hidden = !pistes.length; mic.hidden = !ecoutePossible(); mic.setAttribute('aria-pressed', 'false');
+    $('pistes').replaceChildren(...pistes.map((p) => el('li', {}, p))); $('coup-de-pouce').hidden = !pistes.length; mic.hidden = !ecoutePossible(); mic.setAttribute('aria-pressed', 'false'); f.classList.toggle('avec-micro', !mic.hidden); champ.placeholder = mic.hidden ? 'Ta réponse' : 'Parle, ou écris'; $('dire-comment').hidden = !iaPrete(); $('tournure').hidden = true;
     if (matchMedia('(pointer: fine)').matches) champ.focus({ preventScroll: true });
     let ecoute = false; const fin = (r) => { if (ecoute) arreterEcoute(); f.hidden = true; taire(); delete e.brouillon; f.onsubmit = mic.onclick = $('partir').onclick = champ.oninput = null; ok(r); };
     f.onsubmit = (ev) => { ev.preventDefault(); const t = champ.value.trim(); if (t) fin({ texte: t.slice(0, 900) }); };
     champ.oninput = () => { e.brouillon = champ.value; };
-    mic.onclick = () => { if (ecoute) { arreterEcoute(); return; } ecoute = true; sauver(); mic.setAttribute('aria-pressed', 'true'); $('aide-micro').textContent = 'Je t’écoute. Touche le micro quand tu as fini, relis, puis envoie.'; const debut = champ.value ? champ.value + ' ' : '';
-      ecouter((t) => { champ.value = debut + t; e.brouillon = champ.value; }, (raison) => { ecoute = false; if (f.hidden) return; mic.setAttribute('aria-pressed', 'false'); $('aide-micro').textContent = raison || ''; mic.hidden = !ecoutePossible(); champ.focus({ preventScroll: true }); }); };
+    mic.onclick = () => { if (ecoute) { arreterEcoute(); return; } ecoute = true; sauver(); mic.setAttribute('aria-pressed', 'true'); $('aide-micro').textContent = e.reglages.envoi === 'auto' ? 'Je t’écoute. Prends ton temps : ça part tout seul quand tu as fini.' : 'Je t’écoute. Touche le micro quand tu as fini, relis, puis envoie.'; const debut = champ.value ? champ.value + ' ' : '';
+      ecouter((t) => { champ.value = debut + t; e.brouillon = champ.value; }, (raison) => { ecoute = false; if (f.hidden) return; mic.setAttribute('aria-pressed', 'false'); $('aide-micro').textContent = raison || ''; mic.hidden = !ecoutePossible(); if (!raison && e.reglages.envoi === 'auto' && champ.value.trim().length > debut.length) { fin({ texte: champ.value.trim().slice(0, 900) }); return; } champ.focus({ preventScroll: true }); }); };
+    // Le mot manque : l'idée en vrac (même en anglais) devient une phrase d'ici, qu'on entend, puis qu'on dit soi-même.
+    $('dire-comment').onclick = async () => { const idee = champ.value.trim(), b = $('dire-comment'), z = $('tournure'); if (!idee) { $('aide-micro').textContent = 'Écris ton idée comme elle vient, même en anglais, puis touche « Comment dire? ».'; champ.focus({ preventScroll: true }); return; }
+      b.disabled = true; $('aide-micro').textContent = 'Un instant…'; const pour = derniere, r = await commentDire(idee, pour.pnj, pour.texte); b.disabled = false; if (f.hidden || derniere !== pour) return; $('aide-micro').textContent = ''; if (typeof r?.phrase !== 'string') { $('aide-micro').textContent = 'Ça n’a pas marché. Essaie de le dire avec les mots que tu as.'; return; }
+      ajuster(-0.02); const p = r.phrase, k = typeof r.cle === 'string' ? p.indexOf(r.cle) : -1; z.replaceChildren(el('p', {}, ...(k >= 0 ? [p.slice(0, k), el('b', {}, r.cle), p.slice(k + r.cle.length)] : [p])), el('small', {}, 'À toi de le dire.'), bouton('Écouter', () => dire('sam', p))); z.hidden = false; champ.value = ''; champ.oninput(); champ.focus({ preventScroll: true }); };
     $('partir').onclick = () => fin({ partir: true });
   });
 }

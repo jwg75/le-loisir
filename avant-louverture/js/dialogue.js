@@ -1,5 +1,5 @@
 // Mène une conversation : ouverture, réponse libre du joueur, réplique du personnage, jusqu'à ce que la scène soit jouée.
-import { e, sauver, memoriser } from './etat.js';
+import { e, sauver, memoriser, ajuster } from './etat.js';
 import { repondre, iaExiste } from './ia.js';
 import { parler, remontrer, penser, demander, continuer, fermerBulle, reconnaitre, annoncer } from './ui.js';
 const valeur = (t) => (typeof t === 'function' ? t(e) : t);
@@ -22,12 +22,12 @@ export async function converser(conv) {
   for (;;) {
     const r = await demander({ pistes: c.pistes, partir: c.libre || (essais > 0 && !c.id), sortie: c.sortie });
     if (r.partir) break;
-    essais++; issu.push(r.texte); ajouter({ moi: r.texte, pnj }); reconnaitre(r.texte); garder(); penser(pnj);
+    essais++; issu.push(r.texte); ajouter({ moi: r.texte, pnj }); reconnaitre(r.texte); ajuster(/\b(pardon|répéte[rz]?|répète|comprends? pas|moins vite|plus lentement)\b/i.test(r.texte) ? -0.07 : r.texte.split(/\s+/).length >= 8 ? 0.03 : 0.008); garder(); penser(pnj);
     const restants = (c.buts || []).filter((b) => !atteints.has(b.id)), derniers = essais >= max;
     let rep = await repondre({ pnj, conv: c, tours, restants, derniers });
     if (rep) {
       rep.atteints.forEach((id) => atteints.add(id)); memoriser(pnj, rep.souvenirs); e.relations[pnj] = Math.max(-6, Math.min(10, (e.relations[pnj] || 0) + rep.lien));
-      for (const o of rep.langue) { e.observations.push({ ...o, pnj }); if (o.type === 'erreur' && o.mieux) { e.erreurs.push({ dit: o.extrait, mieux: o.mieux, pourquoi: o.pourquoi || '', jour: e.jour }); e.erreurs = e.erreurs.slice(-40); } }
+      for (const o of rep.langue) { e.observations.push({ ...o, pnj }); if (o.type === 'erreur') ajuster(-0.015); if (o.type === 'erreur' && o.mieux) { e.erreurs.push({ dit: o.extrait, mieux: o.mieux, pourquoi: o.pourquoi || '', jour: e.jour }); e.erreurs = e.erreurs.slice(-40); } }
     } else {
       if (iaExiste() && !converser.averti) { converser.averti = true; annoncer('L’improvisation est en pause un instant. La scène continue avec les répliques écrites.'); }
       const repeter = /\b(pardon|répéter|répète|répétez|comprends? pas|quoi)\b/i.test(r.texte) && r.texte.length < 60;

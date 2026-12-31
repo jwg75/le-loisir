@@ -39,7 +39,7 @@ const COMMANDES = () => el('ul.touches-aide', {}, (moi.tactile ? [['Pouce gauche
 async function pause() { if (!moi.libre || mode === 'titre') return; await Q.panneauLibre(async () => { for (;;) { const r = await panneau('Pause', el('div', {}, COMMANDES(), el('div.rangee', {}, bouton('Reprendre', () => fermerPanneau(), 'plein'), bouton('Horaire et paye', () => fermerPanneau('h')), bouton('Réglages', () => fermerPanneau('r')), mode === 'quart' ? bouton('Finir le quart maintenant', () => fermerPanneau('f')) : null))); if (r === 'h') await horaire(); else if (r === 'r') await reglages(); else { if (r === 'f') { q.fini = true; q.ouvert = false; BAR.dire('fin'); } break; } } }); }
 Object.assign(J.raccourcis, { KeyP: telephone, KeyC: () => interrompre(carnet), KeyK: () => { passer = true; } });
 $('b-tel').onclick = telephone; $('b-carnet').onclick = () => interrompre(carnet); $('b-pause').onclick = pause; $('passer').onclick = () => { passer = true; };
-document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) return; const voulu = performance.now() - (moi.lache || 0) < 900; /* c'est le jeu qui a rendu la souris, pas la touche Échap */ if (voulu) { if (moi.libre) J.capturer(); } else if (moi.libre && document.hasFocus()) pause(); });
+document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) return; const voulu = performance.now() - (moi.lache || 0) < 3000; /* c'est le jeu qui a rendu la souris, pas la touche Échap */ if (voulu) { if (moi.libre) J.capturer(); } else if (moi.libre && document.hasFocus()) pause(); });
 
 // ————— Titre —————
 function titre() {

@@ -5,6 +5,6 @@
   "scripts": {
     "start": "python3 -m http.server 4173",
     "test": "node --test tests/*.test.js",
-    "e2e": "for t in lecon service extras jour entrevue mobile endurance; do node tests/navigateur/$t.cjs || exit 1; done"
+    "e2e": "for t in parole lecon service extras jour entrevue mobile endurance; do node tests/navigateur/$t.cjs || exit 1; done"
   }
 }

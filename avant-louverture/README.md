@@ -12,6 +12,10 @@ Aucune étape de construction : modules ES, Three.js copié dans `js/vendor/`.
 
 WASD ou flèches : marcher et tourner. Souris : regarder. E ou clic : agir (tenir pour moudre, chauffer, verser). F ou clic droit : enrouler le lait. Z et X au moulin : plus fin, plus gros. P : téléphone. C : carnet. Échap : pause. Au téléphone : pouce gauche pour marcher, pouce droit pour regarder.
 
+## Apprendre sans leçon
+
+On entend la réplique, puis les mots apparaissent. On répond au micro ; ça part tout seul quand on a fini. « Comment dire? » transforme une idée en vrac, même en anglais, en phrase d’ici, à redire soi-même. Les personnages reprennent une tournure bancale en passant, sans corriger. Le débit et la longueur des répliques suivent `e.aisance`, qui n’est jamais affichée.
+
 ## Où sont les choses
 
 | Fichier | Rôle |

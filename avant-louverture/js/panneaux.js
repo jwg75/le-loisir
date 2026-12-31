@@ -38,8 +38,9 @@ export function reglages() {
   const glisse = (id, nom, min, max, pas) => el('label', {}, nom, el('input', { type: 'range', id: 'r-' + id, min, max, step: pas, value: r[id], oninput: (ev) => { r[id] = +ev.target.value; regler(); sauver(); } }));
   const etat = el('p.vide'); const maj = () => { etat.textContent = decrireVoix() + '.'; }; maj();
   return panneau('Réglages', el('div.reglages', {},
-    choix('sousTitres', 'Sous-titres', { visibles: 'Toujours visibles', demande: 'Seulement si je les demande' }),
-    choix('voix', 'Voix des personnages', { auto: 'Choix automatique', navigateur: 'Voix de mon appareil', claude: 'Voix de Claude', muet: 'Aucune' }), etat,
+    choix('sousTitres', 'Sous-titres', { apres: 'Après avoir entendu', visibles: 'Toujours visibles', demande: 'Seulement si je les demande' }),
+    choix('envoi', 'Quand je parle au micro', { auto: 'Envoyer dès que j’ai fini', relire: 'Me laisser relire' }),
+    choix('voix', 'Voix des personnages', { auto: 'La plus naturelle', claude: 'Voix de Claude', navigateur: 'Voix de mon appareil', muet: 'Aucune, je lis' }), etat,
     bouton('Faire parler M. Réjean', () => { if (moteur() === 'muet') annoncer('Aucune voix française n’est offerte ici.'); dire('rejean', 'Ben voyons donc. C’est pas chaud, à matin, hein?'); }),
     glisse('debit', 'Vitesse de parole', 0.75, 1.25, 0.05), glisse('ambiance', 'Volume de l’ambiance', 0, 1, 0.05),
     el('p.vide', {}, iaExiste() ? 'Conversations improvisées : actives.' : 'Conversations improvisées : inactives ici. Les personnages suivent leurs répliques écrites.'),

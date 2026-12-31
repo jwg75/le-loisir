@@ -5,8 +5,8 @@ const neuf = () => ({
   v: 1, graine: Math.random().toString(36).slice(2, 10), maj: 0, prenom: '', genre: 'n', jour: 1, dernierJourReel: null,
   etape: 0, convo: null, journal: [], faits: [], observations: [], drapeaux: {}, evenementsVus: {},
   mouture: 16, ideale: 11, stock: { espresso: 5, '2 %': 18, avoine: 9, amande: 4, croissant: 12, 'croissant-amandes': 12 },
-  heures: 0, salaire: 0, pourboires: 0, gains: [], competences: {}, memoire: {}, relations: {}, lexique: {}, erreurs: [], bilans: [], photos: [], meteo: null, fils: {}, ventes: 0, vusTextos: [],
-  reglages: { sousTitres: 'visibles', voix: 'auto', debit: 1, ambiance: 0.6, parole: 1 },
+  heures: 0, salaire: 0, pourboires: 0, gains: [], competences: {}, memoire: {}, relations: {}, lexique: {}, erreurs: [], bilans: [], photos: [], meteo: null, fils: {}, ventes: 0, aisance: 0.5, vusTextos: [],
+  reglages: { sousTitres: 'apres', voix: 'auto', envoi: 'auto', debit: 1, ambiance: 0.6, parole: 1 },
 });
 export let e = greffer(neuf());
 function greffer(o) {
@@ -15,7 +15,7 @@ function greffer(o) {
 }
 const lire = () => { try { return JSON.parse(localStorage.getItem(CLE)); } catch { return null; } };
 let doc = null, minuterie = 0, enCours = false;
-const fusionner = (s) => { const b = neuf(); return greffer({ ...b, ...s, stock: { ...b.stock, ...s.stock }, reglages: { ...b.reglages, ...s.reglages } }); };
+const fusionner = (s) => { const b = neuf(); if (s.reglages && !s.reglages.envoi) s.reglages.sousTitres = 'apres'; /* parties d'avant : on écoute d'abord */ return greffer({ ...b, ...s, stock: { ...b.stock, ...s.stock }, reglages: { ...b.reglages, ...s.reglages } }); };
 
 export function charger() { const s = lire(); if (s?.v === 1) e = fusionner(s); return !!s; }
 export function sauver() {
@@ -43,6 +43,8 @@ export async function brancherNuage() {
   return false;
 }
 export function effacer() { const r = e.reglages; e = greffer(neuf()); e.reglages = r; sauver(); }
+/** L'aisance monte et descend sans jamais s'afficher : le débit et la longueur des répliques la suivent. */
+export const ajuster = (d) => { e.aisance = Math.min(1, Math.max(0, e.aisance + d)); };
 export const jourVerrouille = () => e.dernierJourReel === dateLocale();
 export const noterFait = (t) => { e.faits.push(t); };
 export function memoriser(pnj, notes = []) {
