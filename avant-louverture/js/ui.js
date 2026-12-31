@@ -1,10 +1,9 @@
-// Tout ce qui s'écrit par-dessus la peinture : récitatifs, répliques, saisie, définitions, panneaux.
+// Tout ce qui s'écrit par-dessus la scène : récitatifs, répliques, saisie, définitions, panneaux.
 import { e, sauver } from './etat.js';
 import { PERSONNAGES } from '../content/personnages.js';
 import { LEXIQUE, reperer } from '../content/lexique.js';
 import { revoir } from './simulation.js';
 import { dire, taire, ecouter, arreterEcoute, ecoutePossible, moteur } from './voix.js';
-import { regarder } from './scene.js';
 import { definir, iaPrete } from './ia.js';
 export const $ = (id) => document.getElementById(id);
 /** Fabrique d'éléments : el('p.classe', {attr}, ...enfants). Le texte passe toujours par textContent. */
@@ -44,7 +43,7 @@ let derniere = null, suite = null;
 function afficher(pnj, texte) {
   const p = PERSONNAGES[pnj]; $('bulle').hidden = false; $('bulle').className = ''; $('qui').textContent = p.nom; $('titre-qui').textContent = p.titre;
   const z = $('texte'); z.replaceChildren(annoter(texte)); derniere = { pnj, texte };
-  const cache = e.reglages.sousTitres === 'demande' && moteur() !== 'muet'; z.classList.toggle('cache', cache); $('voir').hidden = !cache; $('outils').hidden = moteur() === 'muet'; regarder(pnj);
+  const cache = e.reglages.sousTitres === 'demande' && moteur() !== 'muet'; z.classList.toggle('cache', cache); $('voir').hidden = !cache; $('outils').hidden = moteur() === 'muet';
 }
 $('voir').onclick = () => { $('texte').classList.remove('cache'); $('voir').hidden = true; };
 $('redire').onclick = () => derniere && dire(derniere.pnj, derniere.texte);
@@ -60,9 +59,9 @@ export async function recit(texte, surtitre = '') {
 }
 
 /** Attend la réponse libre du joueur. Résout { texte } ou { partir: true }. */
-export function demander({ pistes = [], partir = false }) {
+export function demander({ pistes = [], partir = false, sortie = 'Prendre congé' }) {
   return new Promise((ok) => {
-    const champ = $('reponse'), mic = $('micro'), f = $('saisie'); f.hidden = false; $('continuer').hidden = true; champ.value = e.brouillon || ''; $('partir').hidden = !partir; $('pistes').hidden = true; $('aide-micro').textContent = '';
+    const champ = $('reponse'), mic = $('micro'), f = $('saisie'); f.hidden = false; $('continuer').hidden = true; champ.value = e.brouillon || ''; $('partir').hidden = !partir; $('partir').textContent = sortie; $('pistes').hidden = true; $('aide-micro').textContent = '';
     $('pistes').replaceChildren(...pistes.map((p) => el('li', {}, p))); $('coup-de-pouce').hidden = !pistes.length; mic.hidden = !ecoutePossible(); mic.setAttribute('aria-pressed', 'false');
     if (matchMedia('(pointer: fine)').matches) champ.focus({ preventScroll: true });
     let ecoute = false; const fin = (r) => { if (ecoute) arreterEcoute(); f.hidden = true; taire(); delete e.brouillon; f.onsubmit = mic.onclick = $('partir').onclick = champ.oninput = null; ok(r); };
@@ -75,6 +74,14 @@ export function demander({ pistes = [], partir = false }) {
 }
 $('coup-de-pouce').onclick = () => { $('pistes').hidden = !$('pistes').hidden; };
 
+addEventListener('keydown', (ev) => { if (suite && ['KeyE', 'Space', 'Enter'].includes(ev.code) && $('panneau').hidden) { ev.preventDefault(); if (!ev.repeat) suite(); } });
+/** Une phrase entendue en passant, sans arrêter la partie. */
+let minuteur = 0; export function soustitre(pnj, texte, noter = true) {
+  const n = $('soustitre'); n.replaceChildren(el('b', {}, PERSONNAGES[pnj].nom), el('span', {}, annoter(texte))); n.hidden = false; clearTimeout(minuteur); if (noter) e.journal.push({ pnj, dit: texte });
+  const duree = 2200 + texte.length * 62; dire(pnj, texte); return new Promise((ok) => { minuteur = setTimeout(() => { n.hidden = true; ok(); }, duree); setTimeout(ok, duree + 50); });
+}
+export const finSoustitre = () => { clearTimeout(minuteur); $('soustitre').hidden = true; };
+
 // ————— Panneaux —————
 let fermeture = null, retour = null;
 export function panneau(titre, contenu, { fermable = true, classe = '' } = {}) {
@@ -85,5 +92,3 @@ export const fermerPanneau = (v) => fermeture?.(v);
 $('panneau-fermer').onclick = () => fermerPanneau();
 addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { $('definition').hidden = true; if (!$('panneau').hidden && !$('panneau-fermer').hidden) fermerPanneau(); } });
 export const confirmer = (t, oui, non = 'Annuler') => panneau(t, el('div.rangee', {}, bouton(non, () => fermerPanneau(false)), bouton(oui, () => fermerPanneau(true), 'plein')), { fermable: false, classe: 'petit' });
-// Le canevas s'arrête au-dessus de la barre d'instruments, quelle que soit sa hauteur.
-const mesureHud = new ResizeObserver(() => document.documentElement.style.setProperty('--hud', $('hud').offsetHeight + 'px')); mesureHud.observe($('hud'));

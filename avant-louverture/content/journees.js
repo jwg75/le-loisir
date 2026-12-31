@@ -1,7 +1,5 @@
-// Journées 2 et suivantes. Chaque événement est une fiche autonome : en ajouter une suffit pour qu'elle entre dans la rotation.
+// Grandes conversations du quart. Chaque événement est une fiche autonome : en ajouter une suffit pour qu'elle entre dans la rotation.
 // quand(e, meteo) limite l'événement ; suite(e) s'exécute à la fin pour laisser une trace dans l'état.
-import { HABITUDES } from './menu.js';
-import { hasard, saison } from '../js/simulation.js';
 
 export const EVENEMENTS = [
   { id: 'grains-suite', unique: true, quand: (e) => !!e.drapeaux.livraison, priorite: 10, pnj: 'stephane', scene: 'entrepot', heure: '9 h 10',
@@ -40,7 +38,7 @@ export const EVENEMENTS = [
     secours: ['C’est ÇA la question. T’as oublié quoi? Moi, je le sais pas. Toi, tu le sais, mais tu le dis à personne.', 'Malade. On a une prise, la pellicule coûte un bras. Mets ta tuque la plus triste.'] },
 ];
 
-const MESSAGES = [
+export const MESSAGES = [
   ['maude', 'Bon matin! C’est Maude. J’ai laissé la mouture un peu fine hier soir, goûte avant de servir, là. Pis il reste du ménage à faire en dessous du moulin, scuse.'],
   ['idriss', 'Salut, c’est Idriss. J’ai fermé hier. Le frigo du bas fait un bruit de vieux monsieur, c’est normal. Le lait 2 % expire demain, commence par celui-là.'],
   ['genevieve', 'Allô, c’est Geneviève. Je vais être au café vers dix heures, j’ai rendez-vous pour le bail. Souhaite-moi bonne chance. S’il manque de quoi, écris-moi.'],
@@ -48,48 +46,3 @@ const MESSAGES = [
   ['theo', 'Yo, c’est Théo. Si tu trouves une boîte de film noire dans le frigo, touche pas à ça. C’est pas du lunch. OK, merci, bye.'],
 ];
 
-/** Le tirage du jour est gardé dans la sauvegarde : reprendre une journée en cours redonne les mêmes gens. */
-function piger(e, meteo, pige, rnd) {
-  if (e.tirage?.jour !== e.jour) {
-    const vus = e.evenementsVus || {}, possibles = EVENEMENTS.filter((v) => (!v.quand || v.quand(e, meteo)) && !(v.unique && vus[v.id]));
-    // On prend ce qui n'a pas été vu depuis le plus longtemps ; les suites d'histoire passent devant.
-    const ev = possibles.map((v) => ({ v, p: (v.priorite || 0) * 100 - (vus[v.id] || 0) * 3 + (vus[v.id] ? 0 : 200) + rnd() * 4 })).sort((a, b) => b.p - a.p)[0].v;
-    const clients = Object.keys(HABITUDES).filter((c) => c !== ev.pnj && !['stephane', 'idriss'].includes(c)).map((c) => [rnd(), c]).sort((a, b) => a[0] - b[0]).slice(0, 3).map((x) => x[1]);
-    const msg = ev.message ? [ev.pnj, ev.message] : pige(MESSAGES);
-    e.tirage = { jour: e.jour, ev: ev.id, msg, clients, collegue: pige(['maude', 'clement', 'idriss'].filter((c) => c !== ev.pnj)), dits: clients.map((c) => pige(HABITUDES[c].dit)) };
-  }
-  return { ...e.tirage, ev: EVENEMENTS.find((v) => v.id === e.tirage.ev) };
-}
-
-/** Compose la journée n à partir de l'état. Même jour, même graine : recharger ne change pas l'horaire. */
-export function composerJournee(e, meteo, maintenant = new Date()) {
-  const rnd = hasard(`${e.graine}-${e.jour}`), s = saison(maintenant);
-  const bar = s === 'hiver' ? 'bar_jour' : s === 'automne' ? 'bar_automne' : 'bar_ete', aube = s === 'hiver' ? 'bar_aube' : bar;
-  const neige = meteo.ciel === 'neige' ? 1 : 0, pluie = meteo.ciel === 'pluie' ? 1 : 0;
-  const pige = (l) => l[Math.floor(rnd() * l.length)];
-  const { ev, msg, clients, collegue, dits } = piger(e, meteo, pige, rnd);
-  const scene = ev.scene === 'bar' ? bar : ev.scene;
-  const tempsMots = `${meteo.temp > 0 ? '' : 'moins '}${Math.abs(meteo.temp)} dehors, ${({ neige: 'il neige', pluie: 'il mouille', nuageux: 'ciel bas', dégagé: 'ciel dégagé' })[meteo.ciel]}`;
-  const etapes = [
-    ...(s === 'hiver' ? [{ id: 'arrivee', type: 'scene', scene: 'rue', heure: '6 h 28', lieu: 'Rue Marie-Anne', neige, son: 'rue' }] : [{ id: 'arrivee', type: 'scene', scene: aube, heure: '6 h 28', lieu: 'Café Palier', pluie, son: 'cafe', volume: 0.1 }]),
-    { type: 'recit', texte: `Jour ${e.jour}. ${tempsMots[0].toUpperCase() + tempsMots.slice(1)}.${meteo.note ? ' ' + meteo.note : ''} Tu as la clé, maintenant.` },
-    { type: 'vocal', de: msg[0], texte: msg[1] },
-    { id: 'ouverture', type: 'scene', scene: aube, heure: '6 h 40', lieu: 'Derrière le bar', neige, pluie, son: 'cafe', volume: 0.12 },
-    { type: 'espresso', mode: 'jour', pnj: null },
-    ...clients.flatMap((c, i) => [
-      { id: 'client' + i, type: 'scene', scene: bar, heure: ['7 h 12', '7 h 50', '8 h 20'][i], lieu: 'Derrière le bar', neige, pluie, son: 'cafe', volume: 0.3 },
-      { type: 'client', pnj: c, ouverture: dits[i], commande: HABITUDES[c].commande,
-        brief: `Tu passes prendre ta commande habituelle. Deux ou trois répliques de jasette naturelle : reprends quelque chose de tes souvenirs avec cette personne ou de ta vie du moment. Ne t’attarde pas, il y a du monde.`,
-        buts: [{ id: 'commande', texte: 'il a pris ou confirmé la commande' }], pistes: ['Reprendre la commande dans tes mots', 'Demander des nouvelles de la dernière fois', 'Dire combien de temps ça va prendre'],
-        secours: ['C’est ça. Pis toi, ça va-tu? T’as l’air en forme, pour l’heure qu’il est.', 'Bon, je te laisse travailler. Merci, là!'], max: 4 } ]),
-    { id: 'evenement', type: 'scene', scene, heure: ev.heure, lieu: ({ entrepot: 'L’entrepôt', personnel: 'La salle du personnel', table: 'La table du fond', poste: 'Le poste espresso' })[ev.scene] || 'Derrière le bar', neige, pluie, son: 'cafe', volume: 0.2 },
-    { type: 'entre', pnj: ev.pnj, x: ev.scene === 'entrepot' ? 1330 : 960, par: ev.scene === 'bar' ? 'porte' : 'fondu' },
-    { id: 'ev-' + ev.id, type: 'parle', pnj: ev.pnj, evenement: ev.id, lieu: 'au café Palier, vers ' + ev.heure, ouverture: ev.ouverture, brief: ev.brief, buts: ev.buts, pistes: ev.pistes, secours: ev.secours, max: 9, memoire: true },
-    ...(ev.competence ? [{ type: 'competence', id: ev.competence[0], texte: ev.competence[1] }] : []),
-    { id: 'creuse', type: 'scene', scene: bar, heure: '11 h 05', lieu: 'Derrière le bar', neige, pluie, son: 'cafe', volume: 0.2 },
-    { type: 'libre', consigne: 'L’heure creuse. Va jaser, ou laisse faire.', facultatif: true, gens: {
-      personnel: { pnj: collegue, x: 1050, ouverture: null, brief: 'Heure creuse, vous êtes en pause tous les deux. Parle de ce qui se passe dans ta vie en ce moment, ou reprends une conversation passée. Aucune visée pédagogique : une vraie jasette de collègues.', buts: [{ id: 'jase', texte: 'ils ont eu un vrai échange' }], pistes: ['Demander des nouvelles', 'Raconter ta matinée', 'Parler de ta fin de semaine'], secours: ['Ouf, la matinée! Assis-toi donc. Quoi de neuf, de ton bord?', 'Ouais, je comprends. On s’en reparle, faut que j’y retourne.'], max: 7 } } },
-    { type: 'bilan' },
-  ];
-  return { titre: `Jour ${e.jour}`, etapes };
-}

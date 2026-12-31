@@ -20,7 +20,7 @@ export async function converser(conv) {
     garder();
   }
   for (;;) {
-    const r = await demander({ pistes: c.pistes, partir: essais > 0 && !c.id });
+    const r = await demander({ pistes: c.pistes, partir: c.libre || (essais > 0 && !c.id), sortie: c.sortie });
     if (r.partir) break;
     essais++; issu.push(r.texte); ajouter({ moi: r.texte, pnj }); reconnaitre(r.texte); garder(); penser(pnj);
     const restants = (c.buts || []).filter((b) => !atteints.has(b.id)), derniers = essais >= max;

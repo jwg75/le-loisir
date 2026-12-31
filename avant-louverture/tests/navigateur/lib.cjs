@@ -1,0 +1,10 @@
+const { chromium, devices } = require('playwright'); const D=require('os').tmpdir()+'/palier-';
+module.exports=async(o={})=>{ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}); const c=await b.newContext(o.tel?{...devices[o.tel]}:{viewport:{width:o.w||900,height:o.h||510}}); const p=await c.newPage(); p.setDefaultTimeout(25000); p.errs=[];
+p.on('console',m=>['error'].includes(m.type())&&(p.errs.push(m.text()),console.log('C',m.text().slice(0,300)))); p.on('pageerror',x=>{p.errs.push(x.message);console.log('ERR',x.stack.slice(0,600))});
+await p.addInitScript(()=>{window.__sansAllegement=1;window.__pasMax=0.3}); await p.goto('http://localhost:4173/index.html'); await p.waitForFunction(()=>window.__cafe);
+p.shot=n=>p.screenshot({path:D+n+'.png'}); p.vue=(x,z,l,t)=>p.evaluate(([x,z,l,t])=>{const m=__cafe.moi;m.pos.set(x,0,z);m.lacet=l;m.tangage=t},[x,z,l,t]);
+// se placer devant une cible et la viser comme un joueur
+p.viser=id=>p.evaluate(id=>{const C=__cafe,c=C.J.trouver(id); if(!c) throw Error('cible '+id); c.zone.updateWorldMatrix(true,false); const v=new C.T.Vector3().setFromMatrixPosition(c.zone.matrixWorld),m=C.moi; let z=v.z>2.5&&v.z<4?2.15:v.z<1.5&&v.z>0.3?2.0:v.z; let x=v.x; if(id.startsWith('pnj')){z=1.75;} if(id==='pancarte'){z=-4.2} if(id.startsWith('sale')){z=v.z+0.75;x=v.x+(v.x<0?0.6:-0.6)} if(id.startsWith('reserve')){z=5.6} m.pos.set(x,0,z); const dx=v.x-x,dz=v.z-z,dy=v.y-m.hauteur; m.lacet=Math.atan2(-dx,-dz); m.tangage=Math.atan2(dy,Math.hypot(dx,dz));},id);
+p.faire=async(id,ms=0,k='KeyE')=>{ await p.viser(id); await p.waitForFunction(id=>__cafe.moi.vise?.id===id,id,{timeout:6000}).catch(async()=>{throw Error('pas visé '+id+' mais '+await p.evaluate(()=>__cafe.moi.vise?.id))}); await p.keyboard.down(k); if(ms) await p.waitForTimeout(ms); await p.keyboard.up(k); await p.waitForTimeout(150); };
+p.objet=()=>p.evaluate(()=>{const o=__cafe.moi.objet; if(!o)return null; const {maille,maj,dessin,...r}=o; return JSON.stringify(r)});
+return [b,p]; };

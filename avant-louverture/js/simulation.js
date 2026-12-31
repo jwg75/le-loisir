@@ -93,6 +93,11 @@ export function ecarts(voulue, saisie) {
   return out;
 }
 
+/** Les articles voulus que la remise ne contient pas exactement. */
+export function manquants(voulu, recu) { const reste = recu.map(cle); return voulu.filter((v) => { const i = reste.indexOf(cle(v)); if (i >= 0) reste.splice(i, 1); return i < 0; }); }
+/** Monnaie : ce que tend le client, et ce qu'on lui rend (arrondi aux 5 cents, sans pièces d'un cent). */
+export function comptant(total) { const du = Math.round(total * 20) / 20, donne = [5, 10, 20, 40, 60, 100].find((b) => b >= du) ?? Math.ceil(du / 20) * 20; return { du, donne, rendre: Math.round((donne - du) * 100) / 100 }; }
+
 // ————— Mémoire espacée —————
 const PAS = [1, 2, 4, 8, 16, 32];
 export function revoir(e, reussi, jour) {

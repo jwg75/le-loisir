@@ -3,16 +3,17 @@ import { e, sauver, effacer } from './etat.js';
 import { PERSONNAGES } from '../content/personnages.js';
 import { LEXIQUE } from '../content/lexique.js';
 import { argent, grade, GRADES, fr } from './simulation.js';
-import { $, el, bouton, panneau, confirmer, annoncer } from './ui.js';
+import { el, bouton, panneau, confirmer, annoncer } from './ui.js';
 import { regler } from './audio.js';
 import { dire, moteur, decrireVoix } from './voix.js';
 import { iaExiste } from './ia.js';
+import { portrait } from './gens.js';
 
 export function carnet(onglet = 'mots') {
   const corps = el('div.carnet'), pages = {
     mots: ['Expressions', () => { const l = Object.entries(e.lexique).filter(([id]) => LEXIQUE[id]).sort((a, b) => (b[1].dernier || 0) - (a[1].dernier || 0)); return l.length ? el('ul.mots', {}, l.map(([id, v]) => el('li', {}, el('p.citation', {}, v.exemple), el('p', {}, el('b', {}, LEXIQUE[id].sens), LEXIQUE[id].note ? '. ' + LEXIQUE[id].note : ''), el('small', {}, `Croisé ${v.vus} fois${v.employes ? `, employé par toi ${v.employes} fois` : ', jamais employé encore'}`)))) : vide('Les tournures d’ici s’inscrivent à mesure que tu les entends. Dans une réplique, celles qui sont soulignées se touchent.'); }],
     langue: ['À polir', () => e.erreurs.length ? el('ul.mots', {}, [...e.erreurs].reverse().slice(0, 25).map((x) => el('li', {}, el('p.citation', {}, x.dit), el('p', {}, el('b', {}, x.mieux)), x.pourquoi ? el('small', {}, x.pourquoi) : null))) : vide(iaExiste() ? 'Rien à signaler pour l’instant. Les vraies fautes s’inscrivent ici, jamais les différences entre la France et le Québec.' : 'Cette page se remplit quand les conversations improvisées sont actives.')],
-    monde: ['Le monde', () => { const l = Object.keys(PERSONNAGES).filter((id) => e.memoire[id]?.length || e.journal.some((x) => x.pnj === id) || e.drapeaux['vu-' + id]); return l.length ? el('ul.monde', {}, l.map((id) => el('li', {}, el('img', { src: `assets/portraits/${id}.webp`, alt: '', loading: 'lazy' }), el('div', {}, el('b', {}, PERSONNAGES[id].nom), el('small', {}, PERSONNAGES[id].titre), ...(e.memoire[id] || []).slice(-3).map((m) => el('p', {}, m.t)))))) : vide('Tu n’as encore rencontré personne.'); }],
+    monde: ['Le monde', () => { const l = Object.keys(PERSONNAGES).filter((id) => e.memoire[id]?.length || e.journal.some((x) => x.pnj === id) || e.drapeaux['vu-' + id]); return l.length ? el('ul.monde', {}, l.map((id) => el('li', {}, el('img', { src: portrait(id), alt: '' }), el('div', {}, el('b', {}, PERSONNAGES[id].nom), el('small', {}, PERSONNAGES[id].titre), ...(e.memoire[id] || []).slice(-3).map((m) => el('p', {}, m.t)))))) : vide('Tu n’as encore rencontré personne.'); }],
     photos: ['Tes tasses', () => e.photos.length ? el('div.photos', {}, [...e.photos].reverse().map((p) => el('figure', {}, el('img', { src: p.image, alt: `Latté du jour ${p.j}` }), el('figcaption', {}, 'Jour ' + p.j)))) : vide('Chaque latté versé laisse une photo ici.')],
     metier: ['Métier', () => { const l = Object.values(e.competences); return l.length ? el('ul.mots', {}, l.map((c) => el('li', {}, el('p', {}, el('b', {}, c.texte)), el('small', {}, 'Appris le jour ' + c.jour)))) : vide('Ce que tu sais faire au bar s’inscrira ici.'); }],
   };
@@ -44,4 +45,3 @@ export function reglages() {
     el('p.vide', {}, iaExiste() ? 'Conversations improvisées : actives.' : 'Conversations improvisées : inactives ici. Les personnages suivent leurs répliques écrites.'),
     bouton('Tout effacer et recommencer', async () => { if (await confirmer('Effacer ta vie au Palier?', 'Oui, tout effacer', 'Non')) { effacer(); location.reload(); } }, 'danger')));
 }
-$('b-carnet').onclick = () => carnet(); $('b-horaire').onclick = horaire; $('b-reglages').onclick = reglages;

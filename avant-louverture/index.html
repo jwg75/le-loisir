@@ -3,17 +3,22 @@
 <head>
 <meta charset="utf-8">
 <title>Avant l’ouverture</title>
-<meta name="claude:search" content="A realistic first-person game set in a third-wave coffee shop on the Plateau in Montréal, played entirely in Québec French. You arrive before dawn for a job interview, talk freely by voice or keyboard with filmed characters who answer you, and walk through the café. Photographic scenes and short film loops, subtitles that explain local expressions. Also: language immersion game, barista simulator, interactive film.">
+<meta name="claude:search" content="A first-person 3D game where you run a shift in a third-wave coffee shop on the Plateau in Montréal, played entirely in Québec French. Walk behind the bar, take spoken orders, ring them up on the register, grind, tamp, pull shots and steam milk while customers wait. Answer freely by voice or keyboard, chat with regulars, text friends and accept online orders between rushes. Also: barista simulator, language immersion game, café management.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Schibsted+Grotesk:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="au-titre">
 <main id="jeu">
-  <div id="theatre"><canvas id="scene" aria-label="Le café Palier, ce que tu vois"></canvas><div id="points"></div></div>
-  <header id="haut"><p><b id="heure"></b><span id="lieu"></span></p><nav aria-label="Tes affaires"><button type="button" id="b-carnet">Carnet</button><button type="button" id="b-horaire">Horaire</button><button type="button" id="b-reglages">Réglages</button></nav></header>
-  <p id="consigne" hidden></p>
-  <p id="avis" role="status" hidden></p>
+  <canvas id="scene" aria-label="Le café Palier, vu par tes yeux"></canvas>
+  <div id="viseur" hidden aria-hidden="true"></div><div id="repere" hidden aria-hidden="true"><i></i></div>
+  <div id="invite" hidden></div>
+  <div id="jauge" hidden><p id="jauge-texte"></p><div class="piste"><b id="jauge-v"></b><div id="jauge-r"></div></div></div>
+  <header id="haut"><p><b id="heure"></b><span id="lieu"></span></p><nav aria-label="Tes affaires"><button type="button" id="b-tel">Téléphone<i hidden></i></button><button type="button" id="b-carnet">Carnet</button><button type="button" id="b-pause">Pause</button></nav></header>
+  <ul id="billets" aria-label="Commandes à préparer"></ul>
+  <div id="milieu"><p id="consigne" hidden></p><button type="button" id="passer" hidden>Passer la leçon</button><p id="avis" role="status" hidden></p></div>
+  <div id="actions"><button type="button" id="a2" hidden>Enrouler</button><button type="button" id="a1" hidden>Agir</button></div>
+  <p id="soustitre" hidden aria-live="polite"></p>
   <section id="titre" aria-label="Avant l’ouverture"><h1>Avant l’ouverture</h1><div id="titre-corps"><p>Un instant, on débarre la porte.</p></div></section>
   <div id="bas">
     <section id="bulle" hidden aria-label="Conversation">
@@ -28,9 +33,8 @@
       </form>
       <button type="button" id="continuer" class="plein" hidden>Continuer</button>
     </section>
-    <nav id="lieux" hidden aria-label="Se déplacer"></nav>
-    <section id="hud" hidden aria-label="Au poste"></section>
   </div>
+  <section id="tel" hidden aria-label="Ton téléphone"><header><nav id="tel-onglets"><button type="button" data-o="textos">Textos</button><button type="button" data-o="commandes">En ligne</button><button type="button" data-o="afaire">À faire</button></nav><button type="button" id="tel-fermer">Ranger</button></header><div id="tel-corps"></div></section>
   <aside id="definition" hidden></aside>
   <div id="panneau" hidden><section class="boite" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="panneau-titre"><header><h2 id="panneau-titre"></h2><button type="button" id="panneau-fermer">Fermer</button></header><div id="panneau-corps"></div></section></div>
 </main>
