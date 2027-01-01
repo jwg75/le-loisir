@@ -46,11 +46,11 @@ export const OBSTACLES = [
 ];
 /** Graphe de circulation. */
 const P = {
-  avO: [-22, -47], av1: [-9, -46.5], av2: [0, -46.5], av3: [12, -47], cine: [24, -47], pas1: [0, -43], pas2: [0, -29], jN: [0, -25], jO1: [-7, -21], jO2: [-8, -11], jC1: [0, -17], jC2: [0, -8], jE1: [7, -20], jE2: [8, -10], jE3: [10.75, -7.5], jS: [0, -2.2], eb: [10.75, 1.5, -3.5], jb1: [15, 1.6, -3.5], jb2: [15.5, 6, -3.5], jb3: [22, 7, -3.5],
-  ent: [0, 1, 0], h1: [0.6, 3.4, 0], h2: [0, 5.2, 0], sal0: [3, 3.4, 0], sal1: [5, 3.6, 0], sal2: [5, 6.3, 0], off: [5, 8.4, 0], bib: [-3, 4.9, 0], bib2: [-5.2, 4.6, 0], per: [-5.2, 7.6, 0],
+  avO: [-22, -47], av1: [-9, -46.5], av2: [0, -46.5], av3: [12, -47], cine: [24, -47], pas1: [0, -43], pas2: [0, -29], jN: [0, -25], jN2: [0, -19.4], jO1: [-6, -20], jO1b: [-8.6, -19.6], jO2: [-7.6, -12.6], jO2b: [-6.6, -7.75], jC1: [0, -17], jC2: [0, -7.4], jE0: [5, -19.1], jE1: [7, -20], jE2: [8, -10], jE2b: [5.9, -7.2], jE2a: [6.3, -9.9], jE3: [10.75, -7.5], jS: [0, -2.2], eb: [10.75, 1.5, -3.5], jb1: [15, 1.6, -3.5], jb2: [15.5, 6, -3.5], jb3: [22, 7, -3.5],
+  ent: [0, 1, 0], ac1: [-1.7, 4.15, 0], ac: [-1.75, 2.7, 0], h1: [0.6, 3.4, 0], h2: [0, 5.2, 0], sal0: [3, 3.4, 0], sal1: [5, 3.6, 0], sal2: [5, 6.3, 0], off: [5, 8.4, 0], bib: [-3, 4.9, 0], bib2: [-5.2, 4.6, 0], per: [-5.2, 7.6, 0],
   ...Object.fromEntries([-3.5, 0, 3.5].flatMap((k) => [[`a${k}`, [1.15, 6.4, k]], [`b${k}`, [1.15, 10.4, k + 1.75]], [`c${k}`, [-1.15, 10.4, k + 1.75]], [`d${k}`, [-1.15, 6.3, k + 3.5]]])),
   p1: [0, 5.3, 3.5], p2: [0, 5.3, 7], ps: [0, 5.3, -3.5], s1: [-3.3, 5.3, 3.5], s2: [3.3, 5.3, 3.5], s3: [-3.3, 5.3, 7], s4: [3.3, 5.3, 7], s4b: [5, 4.6, 7], barE: [3.2, 5.3, -3.5], barC: [5, 5.6, -3.5], barD: [7.55, 6.4, -3.5], barS: [7.5, 9.6, -3.5], barP: [5, 9.75, -3.5], ver: [10.5, 6, -3.5], verS: [12.6, 6, -3.5],
 };
 const S = SPIRALE; for (let i = 0; i <= 10; i++) { const a = S.a0 + (i / 10) * S.tours * Math.PI * 2, r = 0.85; P['v' + i] = [S.x + Math.sin(a) * r, S.z + Math.cos(a) * r, S.y0 + (i / 10) * 3.5]; } P.vb = [0, 3.7, 7]; P.vh = [1.9, 2, 10.5]; P.s5 = [3.2, 4.2, 10.5];
 export const NOEUDS = P;
-export const LIENS = 'avO av1 av2 av3 cine|av2 pas1 pas2 jN jC1 jC2 jS ent h1 h2|jN jO1 jO2 jC2|jN jE1 jE2 jC2|jE2 jE3 eb jb1 jb2 jb3|jE1 jE3|h1 sal0 sal1 sal2 off|h2 bib bib2 per|h2 a0 b0 c0 d0 p1 a3.5 b3.5 c3.5 d3.5 p2|h2 d-3.5 c-3.5 b-3.5 a-3.5 ps barE barC barD ver verS jb2|barD barS barP|p1 s1|p1 s2|p2 s3|p2 s4 s4b|p2 vb v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 vh s5'.split('|').map((l) => l.split(' '));
+export const LIENS = 'avO av1 av2 av3 cine|av2 pas1 pas2 jN jN2 jC1 jC2 jS ent h1 h2|jN2 jO1 jO1b jO2 jO2b jC2|jN2 jE0 jE1 jE2 jE2a jE2b jC2|jE2 jE3 eb jb1 jb2 jb3|h1 sal0 sal1 sal2 off|h2 bib bib2 per|h2 a0 b0 c0 d0 p1 a3.5 b3.5 c3.5 d3.5 p2|h2 d-3.5 c-3.5 b-3.5 a-3.5 ps barE barC barD ver verS jb2|barD barS barP|p1 s1|p1 s2|p2 s3|p2 s4 s4b|h2 ac1 ac|p2 vb v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 vh s5'.split('|').map((l) => l.split(' '));

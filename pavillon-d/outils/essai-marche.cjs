@@ -1,0 +1,3 @@
+// Tous les chemins de la maison, à pied, avec les meubles.
+require('./essai.cjs')(async (J) => { await J.commencer(1000, { arrivee: 1, lampe: 1, entre5: 1 }, [0, -46.5]); await J.ev(() => { for (const k in jeu.portes) jeu.portes[k].ouverte = true; jeu.e.appels = ['tel4', 'tel1740', 'tel5'].map((id) => ({ id, fait: 1 })); });
+  for (const v of (process.argv[2] || 'avO cine pas2 jO1 jO2 jE2 jE3 eb jb3 ver verS barE barD barS barP ps h2 sal0 sal2 off per bib ac h1 s1 s2 s3 s4 s4b vh s5').split(' ')) { const r = await J.marcher(v); if (v === 's5' || v === 'vh') await J.ev(() => { jeu.portes.s4.ouverte = true; }); J.ok(r[0], v + ' ' + r.join(' ')); } });

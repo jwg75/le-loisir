@@ -18,7 +18,7 @@ function helice(x, z, y) { // hauteurs possibles de la marche à cet angle, la p
 export const surSpirale = (x, z) => Math.hypot(x - S.x, z - S.z) < S.r1 + 0.05;
 /** Hauteur du sol sous un point, ou null s'il n'y a rien où poser le pied. */
 export function sol(x, z, y) {
-  let m = null; if (surSpirale(x, z) && y > S.y0 - 1) { const h = helice(x, z, y); if (h != null && h - y < 0.5 && y - h < 0.9) m = h; if (y > S.y1 - 0.3 && m == null) return null; }
+  let m = null; if (surSpirale(x, z) && y > S.y0 - 1) { const h = helice(x, z, y); if (h != null && h - y < 0.5 && y - h < 0.9) m = h; if (y > S.y1 - 0.3 && m == null) return x - S.x > 0.8 && Math.abs(z - S.z) < 0.55 ? S.y1 : null; }
   for (const s of SOLS) { if (x < s[0] || x > s[2] || z < s[1] || z > s[3]) continue; if (s[4] === S.y1 && surSpirale(x, z)) continue; const h = s.length > 5 ? s[4] + ((z - s[1]) / (s[3] - s[1])) * (s[5] - s[4]) : s[4]; if (h <= y + 0.5 && h > y - 1.1 && (m == null || h > m)) m = h; }
   return m;
 }

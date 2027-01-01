@@ -1,0 +1,1 @@
+{ "name": "pavillon-d", "private": true, "type": "module", "scripts": { "start": "node outils/serveur.mjs", "test": "node --test tests/" } }
