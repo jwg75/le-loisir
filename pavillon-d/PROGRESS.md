@@ -16,6 +16,7 @@
 - Local speech recognition runs, but was only tried on a robotic test voice and made many mistakes on it. Try it with a real voice.
 - Local translation is good on ordinary sentences and weaker on idioms; the idioms used in the game are hand-written.
 - The local Ollama bridge in `outils/serveur.mjs` is written but has not been run with a real model.
+- Open conversation with Claude was tested with a simulated model only; prompt, fallback and recovery work. The live model, voices and dictation on claude.ai need a signed-in person to confirm them.
 - People are deliberately simple figures. Comparison against the reference photographs was done by eye.
 
 ## Next concrete task

@@ -30,6 +30,6 @@ WASD or ZQSD to walk, mouse to look, E or click to act, Enter to write, hold V t
     npm test                                    # rules, no browser
     cd outils && node essai-boucle.cjs          # needs Playwright and the game served on port 4176
 
-Browser checks: `essai-plan`, `essai-marche`, `essai-boucle`, `essai-jeudi <debut|arrivee|soir|cinq|fin>`, `essai-langue`, `essai-divers <sauvegarde|pannes|comptoir|bar|telephone>`. `outils/catalogue.mjs` lists any French text without English.
+Browser checks: `essai-plan`, `essai-marche`, `essai-boucle`, `essai-jeudi <debut|arrivee|soir|cinq|fin>`, `essai-langue`, `essai-ia`, `essai-suites <refaire|pause|frais|journal>`, `essai-divers <sauvegarde|pannes|comptoir|bar|telephone>`. `outils/catalogue.mjs` lists any French text without English.
 
 The address is real; the game is an independent fiction with no link to the hotel. People, conversations and floor plans are invented. See `plan.html` for what is documented and what is guessed, and `CREDITS.md` for assets.
