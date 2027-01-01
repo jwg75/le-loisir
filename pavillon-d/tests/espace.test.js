@@ -8,3 +8,4 @@ for (const [a, b] of [['avO', 'h1'], ['h1', 'off'], ['off', 's4b'], ['s4b', 'h1'
 test('une porte fermée arrête', () => { portes.s4.ouverte = false; const p = marcher('p2', 's4'); assert(p.x < 2.1); portes.s4.ouverte = true; });
 test('on ne tombe pas dans l’ouverture du toit', () => { const p = { x: -3, y: 10.5, z: 2 }; for (let i = 0; i < 80; i++) glisser(p, 0.06, 0); assert(p.x < -1.2 && p.y === 10.5); });
 test('pièces', () => { assert.equal(piece(5, 9, 0).id, 'office'); assert.equal(piece(5, 3, 7).id, 'suite4'); assert.equal(sol(50, 50, 0), null); });
+test('le poteau de la spirale ne pousse personne dans le hall', () => { const p = { x: -0.14, y: 0, z: 1.57 }; glisser(p, 0, 0.02); assert.ok(Math.abs(p.x + 0.14) < 0.01); });

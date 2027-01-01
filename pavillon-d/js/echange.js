@@ -9,8 +9,8 @@ export function parler(o) {
 }
 const noter = (c, qui, texte) => { c.tours.push({ qui, texte }); garderFil(qui, texte, PERSONNAGES[qui]?.nom || 'Toi'); };
 async function ligne(c, qui, texte) {
-  const id = ++parole; noter(c, qui, texte); const p = gens.get(qui), n = el('p', { 'data-qui': qui, class: 'dit' }, el('b', {}, `${PERSONNAGES[qui].nom}${c.mode === 'tel' ? (qui === c.avec ? ', au téléphone' : ', plus loin') : ''} `), e.reglages.soustitres ? texte : el('span', { class: 'cache' }, '…')); if (!e.reglages.soustitres) n.append(bouton('Voir le texte', (ev) => { n.querySelector('.cache').textContent = texte; ev.target.remove(); }, 'lien'));
-  const L = $('#lignes'); L.append(n); while (L.children.length > 4) L.firstChild.remove(); [...L.children].forEach((x, i) => x.classList.toggle('vieux', i < L.children.length - 2)); dernierTexte.n = n; if (p) p.parle = 99; if (c.mode === 'face' && pos(qui)) regard.vers = pos(qui);
+  const id = ++parole; noter(c, qui, texte); const p = gens.get(qui), n = el('p', { 'data-qui': qui, class: 'dit' }, el('b', {}, `${PERSONNAGES[qui].nom}${c.mode === 'tel' ? (qui === c.avec ? ', au téléphone' : ', plus loin') : ''} `), el('span', { class: 'cache', 'data-t': '' }, e.reglages.soustitres ? texte : '…')); if (!e.reglages.soustitres) n.append(bouton('Voir le texte', (ev) => { n.querySelector('.cache').textContent = texte; ev.target.remove(); }, 'lien'));
+  const L = $('#lignes'); L.append(n); while (L.children.length > 4) L.firstChild.remove(); [...L.children].forEach((x, i) => x.classList.toggle('vieux', i < L.children.length - 2)); dernierTexte.n = n.querySelector('.cache'); if (p) p.parle = 99; if (c.mode === 'face' && pos(qui)) regard.vers = pos(qui);
   const t0 = performance.now(); await dire(qui, texte); const lu = Math.min(5200, 500 + texte.length * 42) / (ech.vite || 1); while (id === parole && performance.now() - t0 < lu && ech.c === c) await new Promise((ok) => setTimeout(ok, 90)); if (p) p.parle = 0;
 }
 let champ, liste, etatMic; function zone() {

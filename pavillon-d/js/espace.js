@@ -27,14 +27,17 @@ const garde = (x, z, y, nx, nz) => { // garde-corps de l'escalier rond : on entr
 };
 export const bloque = (x, z, y, r = 0.24) => obstacles.some(([a, b, c, d, e, f]) => x > a - r && x < c + r && z > b - r && z < d + r && y + 0.3 < f && y + 1.5 > e) || Object.values(portes).some((p) => !p.ouverte && Math.abs(p.y - y) < 1 && Math.abs(x - p.x) < 0.1 + r && Math.abs(z - p.z) < 0.55 + r);
 /** Avance en glissant. p = {x, y, z}. */
-export function glisser(p, dx, dz, r = 0.24) { const ok = (x, z) => { const h = sol(x, z, p.y); return h != null && !bloque(x, z, h, r) && !garde(p.x, p.z, p.y, x, z) ? h : null; }; let h; if ((h = ok(p.x + dx, p.z)) != null) { p.x += dx; p.y = h; } if ((h = ok(p.x, p.z + dz)) != null) { p.z += dz; p.y = h; } if (S && surSpirale(p.x, p.z)) { const q = Math.hypot(p.x, p.z - S.z); if (q < 0.45 && q > 0) { p.x = (p.x / q) * 0.45; p.z = S.z + ((p.z - S.z) / q) * 0.45; } } }
+export function glisser(p, dx, dz, r = 0.24) { const ok = (x, z) => { const h = sol(x, z, p.y); return h != null && !bloque(x, z, h, r) && !garde(p.x, p.z, p.y, x, z) ? h : null; }; let h; if ((h = ok(p.x + dx, p.z)) != null) { p.x += dx; p.y = h; } if ((h = ok(p.x, p.z + dz)) != null) { p.z += dz; p.y = h; } if (S && p.y > S.y0 - 0.5 && p.y < S.y1 - 0.1 && surSpirale(p.x, p.z)) { const q = Math.hypot(p.x, p.z - S.z); if (q < 0.45 && q > 0) { p.x = (p.x / q) * 0.45; p.z = S.z + ((p.z - S.z) / q) * 0.45; } } }
 export const piece = (x, z, y) => PIECES.find((p) => x >= p.r[0] && x <= p.r[2] && z >= p.r[1] && z <= p.r[3] && y > p.y - 0.9 - (p.cage ? 1 : 0) && y < p.y + 2.6) || null;
 const voisins = {}; for (const l of LIENS) for (let i = 1; i < l.length; i++) { (voisins[l[i]] ??= []).push(l[i - 1]); (voisins[l[i - 1]] ??= []).push(l[i]); }
 const pt = (n) => { const [x, z, y = 0] = NOEUDS[n]; return [x, z, y]; }, d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], (a[2] - b[2]) * 2.5);
-export const proche = (q) => Object.keys(NOEUDS).reduce((m, n) => (d(pt(n), q) < d(pt(m), q) ? n : m));
+/** Peut-on aller tout droit de a à b ([x, z, y]) sans buter dans un mur ou un meuble ? */
+const degage = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), ya = a[2] || 0, yb = b[2] || 0; for (let t = 0.3; t < l; t += 0.15) { const k = t / l; if (bloque(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, ya + (yb - ya) * k, 0.18)) return false; } return true; };
+/** Le nœud le plus proche que l'on peut rejoindre tout droit ; à défaut, le plus proche. */
+export const proche = (q) => { const L = Object.keys(NOEUDS).map((n) => [d(pt(n), q), n]).sort((a, b) => a[0] - b[0]); return (L.slice(0, 8).find(([, n]) => degage(q, pt(n))) || L[0])[1]; };
 /** Chemin en points [x, z, y] entre deux nœuds ou positions. */
 export function chemin(de, vers) {
   const A = typeof de === 'string' ? de : proche(de), B = typeof vers === 'string' ? vers : proche(vers), g = { [A]: 0 }, par = {}, vu = new Set(), file = [A];
   while (file.length) { file.sort((a, b) => g[a] - g[b]); const n = file.shift(); if (n === B) break; if (vu.has(n)) continue; vu.add(n); for (const v of voisins[n] || []) { const c = g[n] + d(pt(n), pt(v)); if (c < (g[v] ?? 1e9)) { g[v] = c; par[v] = n; file.push(v); } } }
-  const r = []; for (let n = B; n; n = par[n]) r.unshift(pt(n)); if (typeof vers !== 'string') r.push(vers); if (r.length > 1 && typeof de !== 'string' && d(de, r[1]) < d(r[0], r[1])) r.shift(); return r;
+  const r = []; for (let n = B; n; n = par[n]) r.unshift(pt(n)); if (typeof vers !== 'string') r.push(vers); if (r.length > 1 && typeof de !== 'string' && d(de, r[1]) < d(r[0], r[1]) && degage(de, r[1])) r.shift(); return r;
 }

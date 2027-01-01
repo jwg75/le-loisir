@@ -1,6 +1,8 @@
 // Petite boîte à outils d'interface : éléments, fenêtres, annonces, pauses, fil des dernières répliques, et le panneau d'anglais.
 import { e, hh, gardeReglages } from './etat.js'; import { traduire } from './langue.js'; import { dire } from './voix.js'; import { son } from './audio.js';
-export function el(t, p = {}, ...k) { const n = document.createElement(t); for (const [c, v] of Object.entries(p || {})) { if (v == null || v === false) continue; if (c.startsWith('on')) n[c] = v; else if (c === 'class') n.className = v; else if (c in n && !['list', 'type', 'form'].includes(c)) n[c] = v; else n.setAttribute(c, v === true ? '' : v); } n.append(...k.flat(9).filter((x) => x != null && x !== false)); return n; }
+export function el(t, p = {}, ...k) { const n = document.createElement(t); for (const [c, v] of Object.entries(p || {})) { if (v == null || v === false) continue; if (c.startsWith('on')) n[c] = v; else if (c === 'class') n.className = v; else if (c in n && !['list', 'type', 'form'].includes(c)) n[c] = v; else n.setAttribute(c, v === true ? '' : v); } n.append(...k.flat(9).filter((x) => x != null && x !== false).map((x) => (typeof x === 'string' ? typo(x) : x))); return n; }
+/** Espaces insécables : « 22 h 50 », « où ? » ne se coupent pas. */
+const typo = (t) => t.replace(/(\d) h (\d\d)/g, '$1\u00a0h\u00a0$2').replace(/(\d) (h|€|ml)\b/g, '$1\u00a0$2').replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
 export const $ = (s) => document.querySelector(s); export const bouton = (t, f, c = '') => el('button', { type: 'button', class: c, onclick: f }, t);
 /** Tout ce qui fige le temps du jeu. Lire, traduire et écrire ne coûtent jamais rien. */
 export const pauses = new Set();
@@ -14,7 +16,7 @@ export const toutFermer = () => { while (pile.length) pile.at(-1).fermer(); };
 // ————— Annonces et fil —————
 /** Les dernières répliques, en mémoire seulement : jamais enregistrées. */
 export const fil = []; export const garderFil = (qui, texte, nom) => { fil.push({ qui, texte, nom, h: e.h }); if (fil.length > 40) fil.shift(); };
-export function annoncer(texte, { nom, qui, vibre, action, duree = 7000 } = {}) { const n = el('div', { class: 'annonce' }, el('p', { 'data-qui': qui }, nom ? el('b', {}, nom + ' ') : null, texte), action ? bouton(action[0], () => { n.remove(); action[1](); }, 'lien') : null); $('#annonces').append(n); if ($('#annonces').children.length > 3) $('#annonces').firstChild.remove(); if (vibre) son('vibre'); garderFil(qui || 'note', texte, nom); const fin = () => { if (n.matches(':hover') || pauses.has('traduction')) return setTimeout(fin, 1500); n.classList.add('sort'); setTimeout(() => n.remove(), 500); }; setTimeout(fin, duree + texte.length * 30); return n; }
+export function annoncer(texte, { nom, qui, vibre, action, duree = 7000 } = {}) { const n = el('div', { class: 'annonce' }, el('p', { 'data-qui': qui }, nom ? el('b', {}, nom + ' ') : null, el('span', { 'data-t': '' }, texte)), action ? bouton(action[0], () => { n.remove(); action[1](); }, 'lien') : null); $('#annonces').append(n); if ($('#annonces').children.length > 3) $('#annonces').firstChild.remove(); if (vibre) son('vibre'); garderFil(qui || 'note', texte, nom); const fin = () => { if (n.matches(':hover') || pauses.has('traduction')) return setTimeout(fin, 1500); n.classList.add('sort'); setTimeout(() => n.remove(), 500); }; setTimeout(fin, duree + texte.length * 30); return n; }
 // ————— Anglais à la demande —————
 const BLOC = 'textarea,input,p,li,button,label,td,th,h1,h2,h3,dt,dd,legend,summary,pre,option,[data-t]'; const TYPO = /[\p{L}\p{N}’'-]/u;
 const texteDe = (n) => (n.matches?.('textarea,input') ? n.value || n.placeholder || '' : n.textContent); let etat = null, panneau = null;

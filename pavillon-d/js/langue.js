@@ -17,7 +17,7 @@ export const phrases = (t) => (t.match(/[^.!?…\n]+[.!?…]*\s?»?|\n+/g) || [t
 /** → { en, source:'écrit'|'mot'|'local'|'modèle', approx } ou null. */
 export async function traduire(texte, { contexte = '', prive = false } = {}) {
   const t = texte.trim(); if (!t) return null; const c = ecrit(t); if (c) return { en: c, source: 'écrit' }; const k = t + '|' + contexte; if (cache.has(k)) return cache.get(k);
-  const court = t.split(/\s+/).length <= 3, m = mots[plat(t).replace(/^(l'|d'|j'|qu'|n'|s'|c'|m'|t')/, '').replace(/[.,;:!?«»]/g, '').trim()] || mots[plat(t).replace(/[.,;:!?«»]/g, '').trim()]; if (court && m) return { en: m, source: 'mot' };
+  const court = t.split(/\s+/).length <= 3, m = mots[plat(t).replace(/^(l'|d'|j'|qu'|n'|s'|c'|m'|t')/, '').replace(/[.,;:!?«»]/g, '').trim()] || mots[plat(t).replace(/[.,;:!?«»]/g, '').trim()]; if (m) return { en: m, source: 'mot' };
   const P = phrases(t), L = P.map((p) => (/^\n+$/.test(p) ? p : ecrit(p))); let r = null; if (P.length > 1 && L.every((x) => x != null)) r = { en: L.map((x) => (/^\n+$/.test(x) ? x : x + ' ')).join('').trim(), source: 'écrit' };
   if (!r && etatLangue.traducteur !== 'absent') { try { const R = []; for (let i = 0; i < P.length; i++) R.push(L[i] ?? (/[a-zà-ÿ]/i.test(P[i]) ? await traducteurLocal(P[i].trim()) : P[i])); r = { en: R.map((x) => (/^\n+$/.test(x) ? x : x + ' ')).join('').trim(), source: 'local', approx: court }; } catch (x) { console.warn('traducteur', x.message); etatLangue.traducteur = 'absent'; } }
   if (!r && distant && !prive) { const en = await distant(t, contexte); if (en) r = { en, source: 'modèle', approx: court }; }

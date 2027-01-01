@@ -49,7 +49,7 @@ export function repondreEcrit(conv, texte) {
   for (const k of [conv.scene, 'commande', moi]) { const r = k === 'commande' ? conv.commande && commande(a, conv) : H[k]?.(a, conv); if (r) return { ...r, a }; }
   const PERSO = g.includes(moi) ? [moi, ...g.filter((x) => x !== moi)] : g; for (const k of ORDRE) { if (!a[k] || (k === 'table' && !['luc', 'elodie'].includes(moi))) continue; for (const q of PERSO) if (PERSONNAGES[q].r[k] && !(e.dit[q + k] >= PERSONNAGES[q].r[k].length && !['merci', 'salut', 'adieu', 'oui', 'non', 'excuse'].includes(k))) { const fin = k === 'adieu'; return { ...S(q, varier(q, k), a.promesses.filter((p) => p.type !== 'apporter').map((p) => ['promesse', { type: p.type, a: moi, sujet: plat(p.texte).slice(0, 30), heure: p.heure, texte: p.texte }])), fin, a, sur: true }; } }
   const deja = ORDRE.some((k) => a[k]); if (a.promesses.length) return { ...S(moi, varier(moi, 'merci') || 'Merci.', a.promesses.map((p) => ['promesse', { type: p.type, a: moi, sujet: plat(p.texte).slice(0, 30), heure: p.heure, texte: p.texte }])), a };
-  return { qui: moi, texte: deja ? ['Oui… enfin, vous voyez.', 'C’est vrai.', 'Je ne dirais pas non.'][(e.dit[moi + 'x'] = (e.dit[moi + 'x'] || 0) + 1) % 3] : varier(moi, 'defaut') || 'Pardon ?', effets: [], sur: false, a };
+  return { qui: moi, texte: deja && !a.question ? ['Oui… enfin, vous voyez.', 'C’est vrai.', 'Je ne dirais pas non.'][(e.dit[moi + 'x'] = (e.dit[moi + 'x'] || 0) + 1) % 3] : varier(moi, 'defaut') || 'Pardon ?', effets: [], sur: false, a };
 }
 /** Des façons de s'en sortir, seulement quand on les demande. */
 export function suggestions(conv) {
