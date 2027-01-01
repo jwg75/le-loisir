@@ -1,0 +1,3 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0}canvas{width:100vw;height:100vh;display:block}</style><canvas id=c></canvas><script type=module>
+import * as W from '../js/monde.js'; W.batir(document.getElementById('c'),'normale'); W.tailler();
+window.voir=(p,v,h,pied)=>{W.camera.position.set(...p);W.camera.lookAt(...v);W.camera.updateMatrixWorld();for(let i=0;i<9;i++)W.eclairer(pied||{x:p[0],y:p[1]-1.6,z:p[2]},h,1);W.rendu.render(W.scene,W.camera);return W.rendu.info.render;};window.pret=1;</script>
